@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REYAN TOOLS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial}
+.container{max-width:430px;margin:auto;padding:25px}
+.logo{text-align:center;color:#ff2525;font-size:30px;font-weight:bold;margin-top:65px}
+.subtitle{text-align:center;color:#888}
+.card{background:#151515;border:1px solid #5d1515;padding:22px;border-radius:15px;margin-top:35px}
+input{width:100%;padding:14px;margin:9px 0;background:#080808;border:1px solid #555;color:white;border-radius:8px}
+button{width:100%;padding:14px;background:#c90020;color:white;border:0;border-radius:8px;font-weight:bold;margin-top:15px}
+h2{color:#ff2525}
+.hidden{display:none}
+.menu{background:#171717;padding:18px;margin-top:15px;border-radius:10px;border-left:3px solid red}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="logo">REYAN TOOLS</div>
+<p class="subtitle">SYSTEM CONTROL PANEL V1.0</p>
+
+<div class="card" id="login">
+<h2>LOGIN SYSTEM</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="msg"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<h2>WELCOME TO REYAN</h2>
+<p>System berhasil dijalankan.</p>
+<div class="menu">01 — Dashboard</div>
+<div class="menu">02 — Tools Information</div>
+<div class="menu">03 — System Status: ONLINE</div>
+<div class="menu">04 — About REYAN</div>
+<button onclick="logout()">LOGOUT</button>
+</div>
+</div>
+
+<script>
+function login(){
+const u=document.getElementById('user').value;
+const p=document.getElementById('pass').value;
+if(u==='reyan' && p==='reyan123'){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('dashboard').classList.remove('hidden');
+}else{
+document.getElementById('msg').textContent='Login gagal!';
+}
+}
+function logout(){
+document.getElementById('dashboard').classList.add('hidden');
+document.getElementById('login').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
