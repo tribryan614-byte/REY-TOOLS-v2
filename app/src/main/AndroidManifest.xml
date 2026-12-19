@@ -1,8 +1,9 @@
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="CHEAT WP"
-        android:icon="@drawable/file_000000007e448207be35b4d0d50d1959
+        android:icon="@drawable/file_000000007e448207be35b4d0d50d1959"
         android:allowBackup="false">
         <activity
             android:name=".MainActivity"
