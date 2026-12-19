@@ -2,6 +2,7 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="CHEAT WP"
+        android:icon="@drawable/rey_icon"
         android:allowBackup="false">
         <activity
             android:name=".MainActivity"
