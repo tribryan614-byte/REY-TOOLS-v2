@@ -1,0 +1,188 @@
+
+package com.reyan.tools;
+
+import android.app.Service;
+import android.content.Intent;
+import android.graphics.PixelFormat;
+import android.os.IBinder;
+import android.view.Gravity;
+import android.view.WindowManager;
+import android.view.View;
+import android.view.MotionEvent;
+import android.widget.TextView;
+import android.widget.LinearLayout;
+import android.widget.Button;
+import android.graphics.Color;
+import android.graphics.Typeface;
+
+public class FloatingService extends Service {
+
+    private WindowManager windowManager;
+    private TextView bubble;
+    private LinearLayout panel;
+    private WindowManager.LayoutParams bubbleParams;
+    private boolean panelVisible = false;
+
+    private int coins = 1000;
+    private int level = 1;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+
+        windowManager = (WindowManager)
+                getSystemService(WINDOW_SERVICE);
+
+        showBubble();
+    }
+
+    private WindowManager.LayoutParams params(int width, int height) {
+        return new WindowManager.LayoutParams(
+                width,
+                height,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT
+        );
+    }
+
+    private void showBubble() {
+        bubble = new TextView(this);
+        bubble.setText("R");
+        bubble.setTextColor(Color.WHITE);
+        bubble.setTextSize(22);
+        bubble.setTypeface(null, Typeface.BOLD);
+        bubble.setGravity(Gravity.CENTER);
+        bubble.setBackgroundColor(Color.RED);
+
+        bubbleParams = params(60, 60);
+        bubbleParams.gravity = Gravity.TOP | Gravity.START;
+        bubbleParams.x = 20;
+        bubbleParams.y = 200;
+
+        bubble.setOnClickListener(v -> togglePanel());
+
+        bubble.setOnTouchListener(new View.OnTouchListener() {
+            private int startX, startY;
+            private float touchX, touchY;
+
+            public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    startX = bubbleParams.x;
+                    startY = bubbleParams.y;
+                    touchX = event.getRawX();
+                    touchY = event.getRawY();
+                    return false;
+                }
+
+                if (event.getAction() == MotionEvent.ACTION_MOVE) {
+                    bubbleParams.x = startX +
+                            (int)(event.getRawX() - touchX);
+                    bubbleParams.y = startY +
+                            (int)(event.getRawY() - touchY);
+
+                    windowManager.updateViewLayout(
+                            bubble, bubbleParams);
+                }
+                return false;
+            }
+        });
+
+        windowManager.addView(bubble, bubbleParams);
+    }
+
+    private void togglePanel() {
+        if (panelVisible) {
+            windowManager.removeView(panel);
+            panelVisible = false;
+        } else {
+            showPanel();
+        }
+    }
+
+    private void showPanel() {
+        panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(20, 20, 20, 20);
+        panel.setBackgroundColor(Color.rgb(25, 25, 25));
+
+        TextView title = new TextView(this);
+        title.setText("REYAN TOOLS");
+        title.setTextColor(Color.RED);
+        title.setTextSize(20);
+        title.setGravity(Gravity.CENTER);
+        panel.addView(title);
+
+        addControl("COINS DEMO", true);
+        addControl("LEVEL DEMO", false);
+
+        WindowManager.LayoutParams p = params(300, -2);
+        p.gravity = Gravity.CENTER;
+        windowManager.addView(panel, p);
+
+        panelVisible = true;
+    }
+
+    private void addControl(String name, boolean isCoins) {
+        TextView label = new TextView(this);
+        label.setText(name);
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(17);
+        panel.addView(label);
+
+        Button toggle = new Button(this);
+        toggle.setText("OFF");
+        panel.addView(toggle);
+
+        TextView value = new TextView(this);
+        value.setText(isCoins ? "1000" : "LEVEL 1");
+        value.setTextColor(Color.WHITE);
+        panel.addView(value);
+
+        Button plus = new Button(this);
+        plus.setText("+");
+        Button minus = new Button(this);
+        minus.setText("-");
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.addView(minus);
+        buttons.addView(plus);
+        panel.addView(buttons);
+
+        final boolean[] enabled = {false};
+
+        toggle.setOnClickListener(v -> {
+            enabled[0] = !enabled[0];
+            toggle.setText(enabled[0] ? "ON" : "OFF");
+        });
+
+        plus.setOnClickListener(v -> {
+            if (!enabled[0]) return;
+            if (isCoins) coins += 100;
+            else level++;
+            value.setText(isCoins ?
+                    String.valueOf(coins) : "LEVEL " + level);
+        });
+
+        minus.setOnClickListener(v -> {
+            if (!enabled[0]) return;
+            if (isCoins) coins = Math.max(0, coins - 100);
+            else level = Math.max(1, level - 1);
+            value.setText(isCoins ?
+                    String.valueOf(coins) : "LEVEL " + level);
+        });
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (bubble != null) windowManager.removeView(bubble);
+        if (panel != null && panelVisible)
+            windowManager.removeView(panel);
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}
