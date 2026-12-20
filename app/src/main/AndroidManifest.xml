@@ -2,9 +2,10 @@
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
-    <application :icon="@drawable/file_00000000de908207a3560fa881f723a7.png
+    <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="REYAN TOOLS"
+        android:icon="@drawable/file_00000000de908207a3560fa881f723a7"
         android:allowBackup="false">
 
         <activity
