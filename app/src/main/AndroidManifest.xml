@@ -1,17 +1,26 @@
-
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="CHEAT WP"
-        android:icon="@drawable/file_000000007e448207be35b4d0d50d1959"
+        android:label="REYAN TOOLS"
         android:allowBackup="false">
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+
         </activity>
+
+        <service
+            android:name=".FloatingService"
+            android:exported="false" />
+
     </application>
 </manifest>
