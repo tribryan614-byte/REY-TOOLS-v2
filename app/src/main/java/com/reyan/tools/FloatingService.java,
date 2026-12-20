@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
                     );
                     startService(service);
                     Toast.makeText(MainActivity.this,
-                        "Gelembung REYAN aktif",
+                        "Gelembung TEMPEK aktif",
                         Toast.LENGTH_SHORT).show();
                 }
             });
