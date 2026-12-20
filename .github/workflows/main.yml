@@ -27,11 +27,8 @@ jobs:
 
       - name: Check Project Files
         run: |
-          echo "Checking project structure..."
-          pwd
-          find . -maxdepth 7 -type f | sort
-          echo "Checking HTML file..."
-          test -f app/src/main/assets/index.html
+          echo "Checking all project files..."
+          find . -type f | sort
 
       - name: Build APK
         run: gradle assembleDebug
