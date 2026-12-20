@@ -1,47 +1,39 @@
+
 package com.reyan.tools;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.Intent;
-import android.net.Uri;
-import android.provider.Settings;
-import android.widget.Toast;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
 
 public class MainActivity extends Activity {
+
+    private WebView webView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        checkPermission();
+
+        webView = new WebView(this);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+
+        webView.setWebViewClient(new WebViewClient());
+
+        setContentView(webView);
+
+        webView.loadUrl("file:///android_asset/index.html");
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        checkPermission();
-    }
-
-    private void checkPermission() {
-        if (Settings.canDrawOverlays(this)) {
-            Intent service = new Intent();
-            service.setClassName(
-                this,
-                "com.reyan.tools.FloatingService"
-            );
-            startService(service);
-            finish();
+    public void onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack();
         } else {
-            Intent intent = new Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:" + getPackageName())
-            );
-            startActivity(intent);
-
-            Toast.makeText(
-                this,
-                "Aktifkan izin tampil di atas aplikasi lain",
-                Toast.LENGTH_LONG
-            ).show();
+            super.onBackPressed();
         }
     }
 }
