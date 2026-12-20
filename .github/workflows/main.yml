@@ -15,17 +15,22 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
-          distribution: temurin
+          distribution: temurn
           java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+    
+      - name: Check HTML
+        run: |
+          echo "Memeriksa file HTML..."
+          ls -la app/src/main/assets/
+          test -f app/src/main/assets/index.html
 
       - name: Build APK
         run: gradle assembleDebug
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
