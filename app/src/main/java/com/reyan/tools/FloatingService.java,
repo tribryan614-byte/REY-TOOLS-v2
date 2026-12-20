@@ -1,189 +1,72 @@
+
 package com.reyan.tools;
 
-import android.app.Service;
+import android.app.Activity;
+import android.os.Bundle;
 import android.content.Intent;
-import android.graphics.PixelFormat;
-import android.os.IBinder;
-import android.view.Gravity;
-import android.view.WindowManager;
-import android.view.View;
-import android.view.MotionEvent;
-import android.widget.TextView;
-import android.widget.LinearLayout;
-import android.widget.Button;
-import android.graphics.Color;
+import android.net.Uri;
+import android.provider.Settings;
+import android.widget.Toast;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 
-public class FloatingService extends Service {
+public class MainActivity extends Activity {
 
-    private WindowManager wm;
-    private TextView bubble;
-    private LinearLayout panel;
-    private WindowManager.LayoutParams bubbleParams;
-    private boolean panelVisible = false;
-
-    private int coins = 1000;
-    private int level = 1;
+    private WebView webView;
 
     @Override
-    public void onCreate() {
-        super.onCreate();
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
-        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        showBubble();
+        webView = new WebView(this);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+
+        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new AndroidBridge(), "Android");
+
+        setContentView(webView);
+        webView.loadUrl("file:///android_asset/index.html");
     }
 
-    private WindowManager.LayoutParams makeParams(int w, int h) {
-        return new WindowManager.LayoutParams(
-            w, h,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
-        );
-    }
+    public class AndroidBridge {
 
-    private void showBubble() {
-        bubble = new TextView(this);
-        bubble.setText("R");
-        bubble.setTextColor(Color.WHITE);
-        bubble.setTextSize(23);
-        bubble.setGravity(Gravity.CENTER);
-        bubble.setBackgroundColor(Color.RED);
-
-        bubbleParams = makeParams(60, 60);
-        bubbleParams.gravity = Gravity.TOP | Gravity.START;
-        bubbleParams.x = 20;
-        bubbleParams.y = 200;
-
-        bubble.setOnClickListener(v -> togglePanel());
-
-        bubble.setOnTouchListener(new View.OnTouchListener() {
-            private int x, y;
-            private float touchX, touchY;
-
-            public boolean onTouch(View v, MotionEvent e) {
-                if (e.getAction() == MotionEvent.ACTION_DOWN) {
-                    x = bubbleParams.x;
-                    y = bubbleParams.y;
-                    touchX = e.getRawX();
-                    touchY = e.getRawY();
-                    return true;
+        @JavascriptInterface
+        public void startBubble() {
+            runOnUiThread(() -> {
+                if (!Settings.canDrawOverlays(MainActivity.this)) {
+                    Intent intent = new Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(intent);
+                    Toast.makeText(MainActivity.this,
+                        "Aktifkan izin tampil di atas aplikasi lain",
+                        Toast.LENGTH_LONG).show();
+                } else {
+                    Intent service = new Intent(
+                        MainActivity.this,
+                        FloatingService.class
+                    );
+                    startService(service);
+                    Toast.makeText(MainActivity.this,
+                        "Gelembung REYAN aktif",
+                        Toast.LENGTH_SHORT).show();
                 }
-
-                if (e.getAction() == MotionEvent.ACTION_MOVE) {
-                    bubbleParams.x = x + (int)(e.getRawX() - touchX);
-                    bubbleParams.y = y + (int)(e.getRawY() - touchY);
-                    wm.updateViewLayout(bubble, bubbleParams);
-                    return true;
-                }
-
-                if (e.getAction() == MotionEvent.ACTION_UP) {
-                    if (Math.abs(e.getRawX() - touchX) < 10 &&
-                        Math.abs(e.getRawY() - touchY) < 10) {
-                        togglePanel();
-                    }
-                    return true;
-                }
-                return true;
-            }
-        });
-
-        wm.addView(bubble, bubbleParams);
-    }
-
-    private void togglePanel() {
-        if (panelVisible) {
-            wm.removeView(panel);
-            panelVisible = false;
-        } else {
-            showPanel();
+            });
         }
     }
 
-    private void showPanel() {
-        panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(20, 20, 20, 20);
-        panel.setBackgroundColor(Color.rgb(25, 25, 25));
-
-        TextView title = new TextView(this);
-        title.setText("REYAN TOOLS");
-        title.setTextColor(Color.RED);
-        title.setTextSize(20);
-        title.setGravity(Gravity.CENTER);
-        panel.addView(title);
-
-        addControl("COINS DEMO", true);
-        addControl("LEVEL DEMO", false);
-
-        WindowManager.LayoutParams p = makeParams(300, -2);
-        p.gravity = Gravity.CENTER;
-
-        wm.addView(panel, p);
-        panelVisible = true;
-    }
-
-    private void addControl(String name, boolean isCoins) {
-        TextView label = new TextView(this);
-        label.setText(name);
-        label.setTextColor(Color.WHITE);
-        label.setTextSize(17);
-        panel.addView(label);
-
-        Button toggle = new Button(this);
-        toggle.setText("OFF");
-        panel.addView(toggle);
-
-        TextView value = new TextView(this);
-        value.setText(isCoins ? "1000" : "LEVEL 1");
-        value.setTextColor(Color.WHITE);
-        panel.addView(value);
-
-        LinearLayout buttons = new LinearLayout(this);
-
-        Button minus = new Button(this);
-        minus.setText("-");
-
-        Button plus = new Button(this);
-        plus.setText("+");
-
-        buttons.addView(minus);
-        buttons.addView(plus);
-        panel.addView(buttons);
-
-        final boolean[] enabled = {false};
-
-        toggle.setOnClickListener(v -> {
-            enabled[0] = !enabled[0];
-            toggle.setText(enabled[0] ? "ON" : "OFF");
-        });
-
-        plus.setOnClickListener(v -> {
-            if (!enabled[0]) return;
-            if (isCoins) coins += 100;
-            else level++;
-
-            value.setText(isCoins ? "" + coins : "LEVEL " + level);
-        });
-
-        minus.setOnClickListener(v -> {
-            if (!enabled[0]) return;
-            if (isCoins) coins = Math.max(0, coins - 100);
-            else level = Math.max(1, level - 1);
-
-            value.setText(isCoins ? "" + coins : "LEVEL " + level);
-        });
-    }
-
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-
-        if (bubble != null) wm.removeView(bubble);
-        if (panel != null && panelVisible) wm.removeView(panel);
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
+    public void onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 }
