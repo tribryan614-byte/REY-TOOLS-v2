@@ -1,3 +1,4 @@
+
 plugins {
     id 'com.android.application'
 }
@@ -5,16 +6,18 @@ plugins {
 android {
     namespace 'com.reyan.tools'
     compileSdk 35
-sourceSets {
-    main {
-        assets.srcDirs = ['src/main/assets']
-    }
-}
+
     defaultConfig {
         applicationId 'com.reyan.tools'
         minSdk 23
         targetSdk 28
         versionCode 1
         versionName '1.0'
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = ['src/main/assets']
+        }
     }
 }
