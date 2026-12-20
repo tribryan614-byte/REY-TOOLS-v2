@@ -2,20 +2,44 @@ package com.reyan.tools;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.webkit.WebView;
-import android.webkit.WebSettings;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        WebView web = new WebView(this);
-        WebSettings settings = web.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
+        if (Settings.canDrawOverlays(this)) {
+            startFloatingService();
+            finish();
+        } else {
+            Intent intent = new Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + getPackageName())
+            );
+            startActivity(intent);
+            Toast.makeText(this,
+                "Aktifkan izin tampil di atas aplikasi lain",
+                Toast.LENGTH_LONG).show();
+        }
+    }
 
-        web.loadUrl("file:///android_asset/index.html");
-        setContentView(web);
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (Settings.canDrawOverlays(this)) {
+            startFloatingService();
+            finish();
+        }
+    }
+
+    private void startFloatingService() {
+        Intent service = new Intent(this, FloatingService.class);
+        startService(service);
     }
 }
