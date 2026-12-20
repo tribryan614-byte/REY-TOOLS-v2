@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
             );
             startActivity(intent);
             Toast.makeText(this,
-                "Aktifkan izin tampil di atas aplikasi lain",
+                "Enable permission to appear on top of other apps",
                 Toast.LENGTH_LONG).show();
         }
     }
@@ -39,7 +39,5 @@ public class MainActivity extends Activity {
     }
 
     private void startFloatingService() {
-        Intent service = new Intent(this, FloatingService.class);
-        startService(service);
-    }
-}
+        Intent service = new Intent();
+service.setClassName(this, "com.reyan.tools.FloatingService");
