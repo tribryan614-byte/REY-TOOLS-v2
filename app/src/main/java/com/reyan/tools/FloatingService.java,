@@ -1,4 +1,3 @@
-
 package com.reyan.tools;
 
 import android.app.Service;
@@ -13,11 +12,10 @@ import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.Button;
 import android.graphics.Color;
-import android.graphics.Typeface;
 
 public class FloatingService extends Service {
 
-    private WindowManager windowManager;
+    private WindowManager wm;
     private TextView bubble;
     private LinearLayout panel;
     private WindowManager.LayoutParams bubbleParams;
@@ -30,19 +28,16 @@ public class FloatingService extends Service {
     public void onCreate() {
         super.onCreate();
 
-        windowManager = (WindowManager)
-                getSystemService(WINDOW_SERVICE);
-
+        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         showBubble();
     }
 
-    private WindowManager.LayoutParams params(int width, int height) {
+    private WindowManager.LayoutParams makeParams(int w, int h) {
         return new WindowManager.LayoutParams(
-                width,
-                height,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT
+            w, h,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
         );
     }
 
@@ -50,12 +45,11 @@ public class FloatingService extends Service {
         bubble = new TextView(this);
         bubble.setText("R");
         bubble.setTextColor(Color.WHITE);
-        bubble.setTextSize(22);
-        bubble.setTypeface(null, Typeface.BOLD);
+        bubble.setTextSize(23);
         bubble.setGravity(Gravity.CENTER);
         bubble.setBackgroundColor(Color.RED);
 
-        bubbleParams = params(60, 60);
+        bubbleParams = makeParams(60, 60);
         bubbleParams.gravity = Gravity.TOP | Gravity.START;
         bubbleParams.x = 20;
         bubbleParams.y = 200;
@@ -63,37 +57,42 @@ public class FloatingService extends Service {
         bubble.setOnClickListener(v -> togglePanel());
 
         bubble.setOnTouchListener(new View.OnTouchListener() {
-            private int startX, startY;
+            private int x, y;
             private float touchX, touchY;
 
-            public boolean onTouch(View v, MotionEvent event) {
-                if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    startX = bubbleParams.x;
-                    startY = bubbleParams.y;
-                    touchX = event.getRawX();
-                    touchY = event.getRawY();
-                    return false;
+            public boolean onTouch(View v, MotionEvent e) {
+                if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                    x = bubbleParams.x;
+                    y = bubbleParams.y;
+                    touchX = e.getRawX();
+                    touchY = e.getRawY();
+                    return true;
                 }
 
-                if (event.getAction() == MotionEvent.ACTION_MOVE) {
-                    bubbleParams.x = startX +
-                            (int)(event.getRawX() - touchX);
-                    bubbleParams.y = startY +
-                            (int)(event.getRawY() - touchY);
-
-                    windowManager.updateViewLayout(
-                            bubble, bubbleParams);
+                if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                    bubbleParams.x = x + (int)(e.getRawX() - touchX);
+                    bubbleParams.y = y + (int)(e.getRawY() - touchY);
+                    wm.updateViewLayout(bubble, bubbleParams);
+                    return true;
                 }
-                return false;
+
+                if (e.getAction() == MotionEvent.ACTION_UP) {
+                    if (Math.abs(e.getRawX() - touchX) < 10 &&
+                        Math.abs(e.getRawY() - touchY) < 10) {
+                        togglePanel();
+                    }
+                    return true;
+                }
+                return true;
             }
         });
 
-        windowManager.addView(bubble, bubbleParams);
+        wm.addView(bubble, bubbleParams);
     }
 
     private void togglePanel() {
         if (panelVisible) {
-            windowManager.removeView(panel);
+            wm.removeView(panel);
             panelVisible = false;
         } else {
             showPanel();
@@ -116,10 +115,10 @@ public class FloatingService extends Service {
         addControl("COINS DEMO", true);
         addControl("LEVEL DEMO", false);
 
-        WindowManager.LayoutParams p = params(300, -2);
+        WindowManager.LayoutParams p = makeParams(300, -2);
         p.gravity = Gravity.CENTER;
-        windowManager.addView(panel, p);
 
+        wm.addView(panel, p);
         panelVisible = true;
     }
 
@@ -139,12 +138,14 @@ public class FloatingService extends Service {
         value.setTextColor(Color.WHITE);
         panel.addView(value);
 
-        Button plus = new Button(this);
-        plus.setText("+");
+        LinearLayout buttons = new LinearLayout(this);
+
         Button minus = new Button(this);
         minus.setText("-");
 
-        LinearLayout buttons = new LinearLayout(this);
+        Button plus = new Button(this);
+        plus.setText("+");
+
         buttons.addView(minus);
         buttons.addView(plus);
         panel.addView(buttons);
@@ -160,25 +161,25 @@ public class FloatingService extends Service {
             if (!enabled[0]) return;
             if (isCoins) coins += 100;
             else level++;
-            value.setText(isCoins ?
-                    String.valueOf(coins) : "LEVEL " + level);
+
+            value.setText(isCoins ? "" + coins : "LEVEL " + level);
         });
 
         minus.setOnClickListener(v -> {
             if (!enabled[0]) return;
             if (isCoins) coins = Math.max(0, coins - 100);
             else level = Math.max(1, level - 1);
-            value.setText(isCoins ?
-                    String.valueOf(coins) : "LEVEL " + level);
+
+            value.setText(isCoins ? "" + coins : "LEVEL " + level);
         });
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (bubble != null) windowManager.removeView(bubble);
-        if (panel != null && panelVisible)
-            windowManager.removeView(panel);
+
+        if (bubble != null) wm.removeView(bubble);
+        if (panel != null && panelVisible) wm.removeView(panel);
     }
 
     @Override
