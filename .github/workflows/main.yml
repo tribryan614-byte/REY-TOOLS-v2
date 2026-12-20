@@ -11,26 +11,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Set Up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Set Up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Check Project Files
         run: |
-          echo "Memeriksa struktur folder..."
+          echo "Checking project structure..."
           pwd
           find . -maxdepth 7 -type f | sort
-          echo "Memeriksa file HTML..."
+          echo "Checking HTML file..."
           test -f app/src/main/assets/index.html
 
       - name: Build APK
