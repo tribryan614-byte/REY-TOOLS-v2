@@ -12,9 +12,23 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        checkPermission();
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkPermission();
+    }
+
+    private void checkPermission() {
         if (Settings.canDrawOverlays(this)) {
-            startFloatingService();
+            Intent service = new Intent();
+            service.setClassName(
+                this,
+                "com.reyan.tools.FloatingService"
+            );
+            startService(service);
             finish();
         } else {
             Intent intent = new Intent(
@@ -22,22 +36,12 @@ public class MainActivity extends Activity {
                 Uri.parse("package:" + getPackageName())
             );
             startActivity(intent);
-            Toast.makeText(this,
-                "Enable permission to appear on top of other apps",
-                Toast.LENGTH_LONG).show();
+
+            Toast.makeText(
+                this,
+                "Aktifkan izin tampil di atas aplikasi lain",
+                Toast.LENGTH_LONG
+            ).show();
         }
     }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        if (Settings.canDrawOverlays(this)) {
-            startFloatingService();
-            finish();
-        }
-    }
-
-    private void startFloatingService() {
-        Intent service = new Intent();
-service.setClassName(this, "com.reyan.tools.FloatingService");
+}
